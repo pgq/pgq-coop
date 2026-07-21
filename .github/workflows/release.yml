@@ -13,7 +13,7 @@ jobs:
 
       - name: Checkout code
         id: checkout
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
 
       - name: Build tarball
         id: build
@@ -28,25 +28,10 @@ jobs:
           echo "TGZ=${EXTENSION}-${EXT_VERSION}.tar.gz" >> $GITHUB_ENV
 
       - name: Create release
-        id: release
-        uses: actions/create-release@v1
+        run: |
+          gh release create "${GITHUB_REF}" "${TGZ}" \
+            --title "${{ github.event.repository.name }} v${{ env.EXT_VERSION }}" \
+            --notes-file "docs/notes/v${{ env.EXT_VERSION }}.md"
         env:
-          GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
-        with:
-          tag_name: ${{github.ref}}
-          release_name: ${{github.event.repository.name}} v${{env.EXT_VERSION}}
-          body_path: docs/notes/v${{env.EXT_VERSION}}.md
-          draft: false
-          prerelease: false
-
-      - name: Upload source
-        id: upload
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
-        with:
-          upload_url: ${{steps.release.outputs.upload_url}}
-          asset_path: ${{env.TGZ}}
-          asset_name: ${{env.TGZ}}
-          asset_content_type: application/x-gzip
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
