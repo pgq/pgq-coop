@@ -48,8 +48,8 @@ REGRESS_OPTS = --dbname=$(CONTRIB_TESTDB)
 
 GRANT_SQL = structure/newgrants_$(EXTENSION).sql
 
-SQLS  = $(shell $(AWK) '/^\\i / { print $$2; }' structure/install.sql)
-FUNCS = $(shell $(AWK) '/^\\i / { print $$2; }' $(SQLS))
+SQLS  = $(shell $(AWK) -f mk/show-inc.awk structure/install.sql)
+FUNCS = $(shell $(AWK) -f mk/show-inc.awk $(SQLS))
 SRCS = $(SQLS) $(FUNCS) $(GRANT_SQL)
 
 #
@@ -97,7 +97,7 @@ endif
 
 test: install
 	$(MAKE) installcheck || { filterdiff --format=unified regression.diffs | less; exit 1; }
-	pg_dump regression > test.dump
+	pg_dump regression > test.dump || true
 
 citest: checkver
 	$(MAKE) installcheck || { filterdiff --format=unified regression.diffs; exit 1; }
@@ -158,5 +158,5 @@ dist: checkver
 release: checkver
 	git tag v$(EXT_VERSION)
 	git push github
-	git push github --tag
+	git push github v$(EXT_VERSION):v$(EXT_VERSION)
 
